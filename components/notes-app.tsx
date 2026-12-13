@@ -46,7 +46,7 @@ function sortArticles(articles: Article[], sort: SortOrder) {
   });
 }
 
-export function NotesApp({ articles, tag, sort, activeSlug, view, children }: { articles: Article[]; tag?: string; sort: SortOrder; activeSlug?: string; view?: string; children: ReactNode }) {
+export function NotesApp({ articles, tag, sort, activeSlug, view, close, children }: { articles: Article[]; tag?: string; sort: SortOrder; activeSlug?: string; view?: string; close?: ReactNode; children: ReactNode }) {
   const tagCounts = new Map<string, number>();
   for (const article of articles) for (const keyword of article.keywords) tagCounts.set(keyword, (tagCounts.get(keyword) ?? 0) + 1);
   const folders = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -71,7 +71,8 @@ export function NotesApp({ articles, tag, sort, activeSlug, view, children }: { 
   return (
     <div className={`notes-app notes-pane-${pane}`}>
       <aside className="notes-sidebar" aria-label="Dossiers">
-        <div className="notes-lights" aria-hidden="true"><i /><i /><i /></div>
+        {/* On the home page the red light is a real close button (`close`), as on the other panels. */}
+        <div className="notes-lights">{close ?? <i aria-hidden="true" />}<i aria-hidden="true" /><i aria-hidden="true" /></div>
         <p className="notes-section">koddeur</p>
         <nav className="notes-folders">
           <Link href={blogHref({ sort })} className={!tag ? "active" : undefined} aria-current={!tag ? "page" : undefined}>

@@ -2,17 +2,14 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BlogPanel } from "@/components/blog-panel";
 import { highlightTitle } from "@/components/highlighted-title";
 import { Bi } from "@/components/i18n";
-import { LanguageToggle } from "@/components/language-toggle";
-import { AdminLink } from "@/components/admin-link";
-import { Logo } from "@/components/logo";
 import { MarkdownContent } from "@/components/markdown-content";
 import { ShareButtons } from "@/components/share-buttons";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { ViewTracker } from "@/components/view-tracker";
-import { blogHref, NotesApp, parseSort } from "@/components/notes-app";
-import { formatDate, getArticle, getListedArticles } from "@/lib/articles";
+import { blogHref } from "@/components/notes-app";
+import { formatDate, getArticle } from "@/lib/articles";
 import { isValidSessionToken, SESSION_COOKIE } from "@/lib/auth";
 import { articleUrl, siteUrl } from "@/lib/site";
 
@@ -45,11 +42,9 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
     const hasSession = isValidSessionToken((await cookies()).get(SESSION_COOKIE)?.value);
     if (!hasSession) notFound();
   }
-  const articles = await getListedArticles();
+  // Read inside the blog panel above the home page laptop (app/(desk)/layout.tsx).
   return (
-    <main className="shell notes-shell monochrome glass-ui">
-      <header className="article-nav"><Logo href="/" mark={false} /><div className="nav-actions"><AdminLink /><LanguageToggle /><ThemeToggle /></div></header>
-      <NotesApp articles={articles} tag={tag} sort={parseSort(sort)} activeSlug={article.slug}>
+      <BlogPanel tag={tag} sort={sort} activeSlug={article.slug}>
         <article className="article-page">
           {!article.published ? <p className="draft-banner"><Bi fr="Article désactivé — visible uniquement en admin." en="Draft article — visible to admin only." /></p> : null}
           <p className="publish-date">
@@ -64,8 +59,6 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
           <div data-i18n="en"><MarkdownContent content={article.en?.content ?? article.content} /></div>
           {article.published ? <div className="share-row"><ShareButtons slug={article.slug} title={article.title} /></div> : null}
         </article>
-      </NotesApp>
-      <footer><span>© {new Date().getFullYear()} koddeur</span></footer>
-    </main>
+      </BlogPanel>
   );
 }

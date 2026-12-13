@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { AboutContent } from "@/components/about-content";
 import { ContactForm } from "@/components/contact-form";
 import { HomeKeyboard } from "@/components/home-keyboard";
@@ -8,10 +7,9 @@ import { ProjectsContent } from "@/components/projects-content";
 import { getProjects } from "@/lib/projects";
 import { socials } from "@/lib/site";
 
-// Home page: the laptop keyboard.
-export const metadata: Metadata = {
-  title: "koddeur",
-};
+// The desk: the home page laptop, shared by /, /blog and /articles/[slug]. Each of those pages only
+// renders the blog panel above the laptop (`children`), so moving between them keeps the laptop
+// mounted and reads the blog in place. /blog and /articles/* open with the laptop slid down.
 
 // Promethee only lives on the keyboard (it is not in `socials`).
 // On the keyboard, CodinGame's spot goes to the contact key and CodinGame takes Bluesky's place.
@@ -19,16 +17,14 @@ const keyboardSocials = socials.filter((social) => social.id !== "codingame" && 
 const codingame = socials.find((social) => social.id === "codingame")!;
 const socialKeys = [...keyboardSocials.slice(0, 5), codingame, ...keyboardSocials.slice(5), { id: "promethee", href: "https://www.promethee.io/koddeur" }];
 
-// Projects are read from content/projects at request time, like /projects.
-export const dynamic = "force-dynamic";
-
-export default async function Home() {
+export default async function DeskLayout({ children }: { children: React.ReactNode }) {
   const projects = await getProjects();
   return (
     <main className="shell home-test">
       <HomeKeyboard
         socials={socialKeys}
         contact={<MacWindow className="mac-window-compose" title={<Bi fr="Nouveau message" en="New message" />}><ContactForm /></MacWindow>}
+        blog={children}
         projects={<MacWindow title={<Bi fr="Projets" en="Projects" />}><ProjectsContent projects={projects} /></MacWindow>}
         about={<MacWindow title={<Bi fr="À propos" en="About" />}><AboutContent /></MacWindow>}
       />

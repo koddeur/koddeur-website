@@ -4,24 +4,27 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { Bi } from "@/components/i18n";
 
 // Slides the laptop (screen + keyboard) off screen to reveal what is behind it, leaving PEEK px of it
-// visible at the edge: ▾ / ArrowDown slides it up (contact form), ◂ / ArrowLeft slides it right
-// (projects), ▸ / ArrowRight slides it left (about). The recall tab, Escape or the opposite arrow
+// visible at the edge: ▾ / ArrowDown slides it up (contact form), ▴ / ArrowUp slides it down (blog),
+// ◂ / ArrowLeft slides it right (projects), ▸ / ArrowRight slides it left (about). The recall tab, Escape or the opposite arrow
 // brings it back. Otherwise esc (on screen or physical) is handed to `onEscape`, and every arrow press
 // (on screen or physical) goes to `onArrow` first, which returns true when it handled it, or a delay in
 // ms to wait before sliding (e.g. while the laptop's lid closes).
 const PEEK = 16;
 
-export type Stow = "up" | "right" | "left";
+export type Stow = "up" | "down" | "right" | "left";
 
 const RigContext = createContext<{ escape: () => void; arrow: (key: string) => void; recall: () => void }>({ escape: () => {}, arrow: () => {}, recall: () => {} });
 
 // Arrow that undoes each slide, and the slide each arrow triggers.
-const RECALL_KEY: Record<Stow, string> = { up: "ArrowUp", right: "ArrowRight", left: "ArrowLeft" };
-const STOW_KEY: Record<string, Stow> = { ArrowDown: "up", ArrowLeft: "right", ArrowRight: "left" };
+const RECALL_KEY: Record<Stow, string> = { up: "ArrowUp", down: "ArrowDown", right: "ArrowRight", left: "ArrowLeft" };
+const STOW_KEY: Record<string, Stow> = { ArrowDown: "up", ArrowUp: "down", ArrowLeft: "right", ArrowRight: "left" };
+const RECALL_GLYPH: Record<Stow, string> = { up: "▾", down: "▴", right: "◂", left: "▸" };
 
-type Props = { children: ReactNode; contact: ReactNode; projects: ReactNode; about: ReactNode; onEscape?: () => void; onArrow?: (key: string) => boolean | number };
+// `blogOpen` comes from the URL (/blog, /articles/*): the laptop slides down to match it. `onStow`
+// reports every slide the visitor triggers (keys, recall tab, red light), so the URL can follow.
+type Props = { children: ReactNode; contact: ReactNode; blog: ReactNode; projects: ReactNode; about: ReactNode; blogOpen?: boolean; onStow?: (direction: Stow | null) => void; onEscape?: () => void; onArrow?: (key: string) => boolean | number };
 
-export function KeyboardRig({ children, contact, projects, about, onEscape, onArrow }: Props) {
+export function KeyboardRig({ children, contact, blog, projects, about, blogOpen = false, onStow, onEscape, onArrow }: Props) {
   const rig = useRef<HTMLDivElement>(null);
   const [stowed, setStowed] = useState<{ direction: Stow; x: number; y: number } | null>(null);
   const stowedRef = useRef(stowed);
@@ -37,14 +40,32 @@ export function KeyboardRig({ children, contact, projects, about, onEscape, onAr
     if (!element) return { x: 0, y: 0 };
     const box = element.getBoundingClientRect();
     const shift = new DOMMatrixReadOnly(getComputedStyle(element).transform === "none" ? undefined : getComputedStyle(element).transform);
-    const left = box.left - shift.m41, right = box.right - shift.m41, bottom = box.bottom - shift.m42;
+    const left = box.left - shift.m41, right = box.right - shift.m41, top = box.top - shift.m42, bottom = box.bottom - shift.m42;
     if (direction === "up") return { x: 0, y: -(bottom - PEEK) };
+    if (direction === "down") return { x: 0, y: window.innerHeight - PEEK - top };
     if (direction === "right") return { x: document.documentElement.clientWidth - PEEK - left, y: 0 };
     return { x: PEEK - right, y: 0 };
   }, []);
 
-  const stow = useCallback((direction: Stow) => setStowed({ direction, ...measure(direction) }), [measure]);
-  const recall = useCallback(() => setStowed(null), []);
+  const onStowRef = useRef(onStow);
+  useEffect(() => {
+    onStowRef.current = onStow;
+  }, [onStow]);
+  const stow = useCallback((direction: Stow) => {
+    setStowed({ direction, ...measure(direction) });
+    onStowRef.current?.(direction);
+  }, [measure]);
+  const recall = useCallback(() => {
+    setStowed(null);
+    onStowRef.current?.(null);
+  }, []);
+
+  // Follow the URL (first load, browser back / forward) without reporting it back.
+  useEffect(() => {
+    const current = stowedRef.current;
+    if (blogOpen && current?.direction !== "down") setStowed({ direction: "down", ...measure("down") });
+    else if (!blogOpen && current?.direction === "down") setStowed(null);
+  }, [blogOpen, measure]);
   const onEscapeRef = useRef(onEscape);
   useEffect(() => {
     onEscapeRef.current = onEscape;
@@ -106,12 +127,13 @@ export function KeyboardRig({ children, contact, projects, about, onEscape, onAr
     <RigContext.Provider value={{ escape, arrow, recall }}>
     <div className="keyboard-area">
       {panel("up", "rig-panel rig-panel-contact", contact)}
+      {panel("down", "rig-panel rig-panel-blog", blog)}
       {panel("right", "rig-panel rig-panel-projects", projects)}
       {panel("left", "rig-panel rig-panel-about", about)}
       <div ref={rig} className="keyboard-rig" data-stowed={stowed?.direction} style={stowed ? { transform: `translate(${stowed.x}px, ${stowed.y}px)` } : undefined}>
         <div inert={!!stowed}>{children}</div>
         <button type="button" className="keyboard-recall" onClick={recall} inert={!stowed}>
-          <span aria-hidden="true">{stowed?.direction === "right" ? "◂" : stowed?.direction === "left" ? "▸" : "▾"}</span>
+          <span aria-hidden="true">{RECALL_GLYPH[stowed?.direction ?? "up"]}</span>
           <span className="sr-only"><Bi fr="Ressortir le portable" en="Bring the laptop back" /></span>
         </button>
       </div>

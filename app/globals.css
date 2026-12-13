@@ -770,7 +770,7 @@ button.key.key-return:active { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28))
 .notes-toolbar { display: flex; flex: none; align-items: center; gap: 10px; height: 46px; padding: 0 12px; border-bottom: 1px solid var(--n-line); color: var(--n-soft); font-size: 12px; }
 .notes-back { display: none; align-items: center; gap: 4px; color: var(--n-folder); font-size: 15px; }
 .notes-app a.notes-back { color: var(--n-folder); }
-.notes-count { margin-right: auto; }
+.notes-count { margin-right: auto; white-space: nowrap; }
 .notes-sort { display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: var(--n-hover); }
 .notes-sort a { padding: 3px 9px; border-radius: 5px; color: var(--n-soft); font-size: 11.5px; font-weight: 500; transition: background .15s ease, color .15s ease; }
 .notes-sort a:hover { color: var(--n-ink); }
@@ -784,7 +784,8 @@ button.key.key-return:active { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28))
 .notes-item.active { color: var(--n-sel-ink); background: var(--n-sel); }
 .notes-item.active::before, .notes-item.active + .notes-item::before { display: none; }
 .notes-item-title { display: block; overflow: hidden; font-size: 13.5px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
-.notes-item-title mark, :root[data-theme="light"] .notes-item-title mark { padding: 0; color: inherit; background: none; }
+.notes-item-title mark { padding: 0 .2em; border-radius: 3px; color: #000000; background: #fff200; }
+.notes-item.active .notes-item-title mark { color: var(--n-sel); background: var(--n-sel-ink); } /* inverted, so it stays visible on the yellow selection */
 .notes-item-row { display: flex; gap: 8px; min-width: 0; margin-top: 2px; font-size: 12px; }
 .notes-item-row time { flex: none; font-family: inherit; }
 .notes-item-desc { overflow: hidden; color: var(--n-soft); white-space: nowrap; text-overflow: ellipsis; }
@@ -793,7 +794,7 @@ button.key.key-return:active { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28))
 .notes-empty { padding: 28px 16px; color: var(--n-soft); text-align: center; }
 .notes-doc-body { padding: 30px clamp(20px, 5vw, 56px) 56px; }
 .notes-placeholder { display: grid; place-content: center; height: 100%; color: var(--n-soft); text-align: center; }
-.notes-placeholder h1 { margin: 0 0 6px; color: var(--n-ink); font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+.notes-placeholder :is(h1, h2) { margin: 0 0 6px; color: var(--n-ink); font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
 .notes-placeholder p { margin: 0; }
 .notes-doc .article-page { width: min(100%, 720px); margin: 0 auto; }
 .notes-doc .publish-date { margin: 0 0 22px; color: var(--n-soft); font-family: inherit; font-size: 12px; letter-spacing: 0; text-align: center; text-transform: none; }
@@ -817,3 +818,28 @@ button.key.key-return:active { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28))
   .notes-scroll { overflow: visible; }
   .notes-doc-body { padding: 22px 18px 40px; }
 }
+
+/* Home page: ▴ slides the laptop down and reveals the blog (the Notes window) above it. */
+/* Spans the viewport width (wider than the home page column) so the notes have room on desktop. */
+.rig-panel-blog { left: calc(50% - 50vw); right: calc(50% - 50vw); align-items: center; padding: 8px 48px 44px; }
+.rig-panel-blog .notes-app { width: min(100%, 1200px); height: min(100%, 820px); min-height: 0; grid-template-columns: 230px 320px minmax(0, 1fr); }
+.notes-lights .mac-close { width: 12px; height: 12px; }
+.keyboard-rig[data-stowed="down"] .keyboard-recall { top: auto; bottom: 100%; border: 1px solid #1f1f22; border-bottom: 0; border-radius: 8px 8px 0 0; }
+@media (max-width: 760px) {
+  .rig-panel-blog { padding: 8px 12px 40px; }
+  .rig-panel-blog .notes-app { height: 100%; overflow-y: auto; }
+  .rig-panel-blog .notes-list { min-height: 0; }
+}
+
+/* Articles in the Notes window: bold and inline code stay in the text colour (not the yellow accent),
+   and table rows only react to hover when they hold a link. */
+.notes-doc .prose strong { color: var(--n-ink); }
+.notes-doc .prose code { padding: .12em .34em; border-radius: 6px; color: var(--n-ink); background: var(--n-folder-on); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.notes-doc .prose pre code { padding: 0; background: none; }
+.notes-doc .prose-table tbody tr:hover { background: none; }
+.notes-doc .prose-table tbody tr:has(a):hover { background: var(--n-hover); }
+.notes-doc .prose-table { border-color: var(--n-line); border-radius: 10px; }
+.notes-doc .prose-table :is(th, td) { border-bottom-color: var(--n-line); }
+.notes-doc .prose-table th { color: var(--n-ink); background: var(--n-hover); }
+.notes-doc .prose-figure figcaption { color: var(--n-soft); }
+.notes-doc .prose-figure figcaption::before { color: var(--n-soft); }
