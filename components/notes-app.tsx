@@ -95,6 +95,8 @@ export function NotesApp({ articles, tag, sort, activeSlug, view, children }: { 
             ))}
           </nav>
         </div>
+        {/* Phones only: the folder sidebar is hidden there, so the list names its folder like Notes on iPhone. */}
+        <h2 className="notes-list-title">{tag ?? <Bi fr="Tous les articles" en="All articles" />}</h2>
         <div className="notes-scroll">
           {groups.map((group, index) => (
             <div key={index} className="notes-group">

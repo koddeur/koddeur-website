@@ -789,6 +789,7 @@ button.key.key-return:active { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28))
 .notes-item-row time { flex: none; font-family: inherit; }
 .notes-item-desc { overflow: hidden; color: var(--n-soft); white-space: nowrap; text-overflow: ellipsis; }
 .notes-item.active .notes-item-desc { color: var(--n-sel-soft); }
+.notes-list-title { display: none; margin: 14px 18px 0; color: var(--n-ink); font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
 .notes-empty { padding: 28px 16px; color: var(--n-soft); text-align: center; }
 .notes-doc-body { padding: 30px clamp(20px, 5vw, 56px) 56px; }
 .notes-placeholder { display: grid; place-content: center; height: 100%; color: var(--n-soft); text-align: center; }
@@ -812,6 +813,7 @@ button.key.key-return:active { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28))
   .notes-pane-folders .notes-sidebar, .notes-pane-list .notes-list, .notes-pane-note .notes-doc { display: flex; min-height: 60svh; }
   .notes-pane-folders .notes-sidebar { background: var(--n-list); }
   .notes-back { display: inline-flex; }
+  .notes-list-title { display: block; }
   .notes-scroll { overflow: visible; }
   .notes-doc-body { padding: 22px 18px 40px; }
 }
