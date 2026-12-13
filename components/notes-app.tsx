@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { highlightTitle } from "@/components/highlighted-title";
+import { NotesResizer } from "@/components/notes-resizer";
 import { Bi } from "@/components/i18n";
 import type { Article } from "@/lib/articles";
 import { formatDate } from "@/lib/format";
@@ -70,6 +71,7 @@ export function NotesApp({ articles, tag, sort, activeSlug, view, close, childre
 
   return (
     <div className={`notes-app notes-pane-${pane}`}>
+      <NotesResizer />
       <aside className="notes-sidebar" aria-label="Dossiers">
         {/* On the home page the red light is a real close button (`close`), as on the other panels. */}
         <div className="notes-lights">{close ?? <i aria-hidden="true" />}<i aria-hidden="true" /><i aria-hidden="true" /></div>

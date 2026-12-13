@@ -21,7 +21,7 @@ export function ShareButtons({ slug, title }: { slug: string; title: string }) {
   return (
     <>
       <a className="editor-action" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer">Facebook ↗</a>
-      <a className="editor-action" href={`https://x.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title.replaceAll("*", ""))}`} target="_blank" rel="noreferrer">Twitter ↗</a>
+      <a className="editor-action" href={`https://x.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title.replaceAll("*", ""))}`} target="_blank" rel="noreferrer">X ↗</a>
       <button type="button" className="editor-action" onClick={copyLink} aria-live="polite">
         {copy === "done" ? <Bi fr="Lien copié ✓" en="Link copied ✓" /> : copy === "error" ? <Bi fr="Copie impossible" en="Copy failed" /> : <Bi fr="Copier le lien" en="Copy link" />}
       </button>
