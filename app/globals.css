@@ -742,3 +742,76 @@ button.key.key-return:active { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28))
   .quote-section:nth-of-type(2) > .field:not(:has(textarea)) { grid-column: span 2; }
   .quote-section:nth-of-type(1) > .field:last-child { grid-column: 1 / -1; }
 }
+
+/* Blog as the macOS Notes app (components/notes-app.tsx): folders = tags, notes = articles.
+   Three columns on desktop, one at a time on phones (folders → notes → note). */
+.notes-shell { width: min(100% - 32px, 1200px); padding-top: 84px; }
+.notes-shell .home-header { padding: 0; }
+.notes-app { --n-side: #2a2a2d; --n-list: #1f1f21; --n-doc: #1c1c1e; --n-ink: #ececf0; --n-soft: #9a9aa0; --n-line: rgba(255, 255, 255, .08); --n-hover: rgba(255, 255, 255, .05); --n-folder-on: rgba(255, 255, 255, .12); --n-folder: #e8b730; --n-sel: #e8b730; --n-sel-ink: #2b2100; --n-sel-soft: #5a4600;
+  display: grid; grid-template-columns: 220px 310px minmax(0, 1fr); height: calc(100svh - 150px); min-height: 520px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; color: var(--n-ink); background: var(--n-doc); box-shadow: 0 22px 60px rgba(0, 0, 0, .5), 0 0 0 .5px rgba(0, 0, 0, .6);
+  font: 400 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+:root[data-theme="light"] .notes-app { --n-side: #ececee; --n-list: #ffffff; --n-doc: #ffffff; --n-ink: #1d1d1f; --n-soft: #6e6e73; --n-line: rgba(0, 0, 0, .08); --n-hover: rgba(0, 0, 0, .04); --n-folder-on: rgba(0, 0, 0, .09); --n-folder: #d19c00; --n-sel: #ffd52e; --n-sel-ink: #3a2c00; --n-sel-soft: #6b5300; border-color: rgba(0, 0, 0, .12); box-shadow: 0 22px 50px rgba(0, 0, 0, .14), 0 0 0 .5px rgba(0, 0, 0, .08); }
+.notes-app a { color: inherit; text-decoration: none; }
+.notes-sidebar { display: flex; flex-direction: column; min-width: 0; overflow-y: auto; padding: 14px 10px; border-right: 1px solid var(--n-line); background: var(--n-side); }
+.notes-lights { display: flex; gap: 8px; padding: 0 4px; }
+.notes-lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .2); }
+.notes-lights i:nth-child(2) { background: #febc2e; }
+.notes-lights i:nth-child(3) { background: #28c840; }
+.notes-section { margin: 22px 8px 6px; color: var(--n-soft); font-size: 11px; font-weight: 600; }
+.notes-folders { display: flex; flex-direction: column; gap: 1px; }
+.notes-folders a { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 13px; transition: background .15s ease; }
+.notes-folders a:hover { background: var(--n-hover); }
+.notes-folders a.active { background: var(--n-folder-on); }
+.notes-folders span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.notes-folders b { color: var(--n-soft); font-size: 12px; font-weight: 400; }
+.notes-folder-icon { flex: none; color: var(--n-folder); }
+.notes-list { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--n-line); background: var(--n-list); }
+.notes-doc { display: flex; flex-direction: column; min-width: 0; background: var(--n-doc); }
+.notes-toolbar { display: flex; flex: none; align-items: center; gap: 10px; height: 46px; padding: 0 12px; border-bottom: 1px solid var(--n-line); color: var(--n-soft); font-size: 12px; }
+.notes-back { display: none; align-items: center; gap: 4px; color: var(--n-folder); font-size: 15px; }
+.notes-app a.notes-back { color: var(--n-folder); }
+.notes-count { margin-right: auto; }
+.notes-sort { display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: var(--n-hover); }
+.notes-sort a { padding: 3px 9px; border-radius: 5px; color: var(--n-soft); font-size: 11.5px; font-weight: 500; transition: background .15s ease, color .15s ease; }
+.notes-sort a:hover { color: var(--n-ink); }
+.notes-sort a.active { color: var(--n-ink); background: var(--n-folder-on); }
+.notes-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.notes-group { padding-bottom: 6px; }
+.notes-group-label { margin: 14px 18px 4px; font-size: 12px; font-weight: 600; }
+.notes-item { position: relative; display: block; margin: 0 8px; padding: 9px 10px; border-radius: 8px; transition: background .15s ease; }
+.notes-item + .notes-item::before { content: ""; position: absolute; top: 0; right: 10px; left: 10px; height: 1px; background: var(--n-line); }
+.notes-item:hover { background: var(--n-hover); }
+.notes-item.active { color: var(--n-sel-ink); background: var(--n-sel); }
+.notes-item.active::before, .notes-item.active + .notes-item::before { display: none; }
+.notes-item-title { display: block; overflow: hidden; font-size: 13.5px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.notes-item-title mark, :root[data-theme="light"] .notes-item-title mark { padding: 0; color: inherit; background: none; }
+.notes-item-row { display: flex; gap: 8px; min-width: 0; margin-top: 2px; font-size: 12px; }
+.notes-item-row time { flex: none; font-family: inherit; }
+.notes-item-desc { overflow: hidden; color: var(--n-soft); white-space: nowrap; text-overflow: ellipsis; }
+.notes-item.active .notes-item-desc { color: var(--n-sel-soft); }
+.notes-empty { padding: 28px 16px; color: var(--n-soft); text-align: center; }
+.notes-doc-body { padding: 30px clamp(20px, 5vw, 56px) 56px; }
+.notes-placeholder { display: grid; place-content: center; height: 100%; color: var(--n-soft); text-align: center; }
+.notes-placeholder h1 { margin: 0 0 6px; color: var(--n-ink); font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+.notes-placeholder p { margin: 0; }
+.notes-doc .article-page { width: min(100%, 720px); margin: 0 auto; }
+.notes-doc .publish-date { margin: 0 0 22px; color: var(--n-soft); font-family: inherit; font-size: 12px; letter-spacing: 0; text-align: center; text-transform: none; }
+.notes-doc .publish-date time, .notes-doc .publish-date .view-count { color: var(--n-soft); font-family: inherit; }
+.notes-doc .article-page h1 { margin: 0; color: var(--n-ink); font-family: inherit; font-size: clamp(1.6rem, 3vw, 2.15rem); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.notes-doc .article-tags { margin-top: 12px; }
+.notes-doc .article-tags a { color: var(--n-folder); }
+.notes-doc .article-description { margin: 16px 0 30px; color: var(--n-soft); font-size: 15px; line-height: 1.6; }
+.notes-doc .prose { color: var(--n-ink); font-family: inherit; font-size: 15px; line-height: 1.7; }
+.notes-doc .prose :is(h2, h3) { color: var(--n-ink); font-family: inherit; letter-spacing: -.01em; }
+.notes-doc .draft-banner { margin: 0 0 20px; }
+.notes-shell footer { margin-top: 18px; }
+@media (max-width: 760px) {
+  .notes-shell { width: min(100% - 24px, 1200px); padding-top: 80px; }
+  .notes-app { display: block; height: auto; min-height: 0; }
+  .notes-sidebar, .notes-list, .notes-doc { display: none; border-right: 0; }
+  .notes-pane-folders .notes-sidebar, .notes-pane-list .notes-list, .notes-pane-note .notes-doc { display: flex; min-height: 60svh; }
+  .notes-pane-folders .notes-sidebar { background: var(--n-list); }
+  .notes-back { display: inline-flex; }
+  .notes-scroll { overflow: visible; }
+  .notes-doc-body { padding: 22px 18px 40px; }
+}

@@ -1,78 +1,31 @@
 import Link from "next/link";
-import { ArticleCard } from "@/components/article-card";
 import { Bi } from "@/components/i18n";
 import { LanguageToggle } from "@/components/language-toggle";
 import { AdminLink } from "@/components/admin-link";
 import { Logo } from "@/components/logo";
-import { TagPicker } from "@/components/tag-picker";
+import { NotesApp, parseSort } from "@/components/notes-app";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getListedArticles } from "@/lib/articles";
 
 export const dynamic = "force-dynamic";
 
-type SortOrder = "asc" | "desc" | "views";
-
-function buildHref(next: { tag?: string; sort?: SortOrder }) {
-  const params = new URLSearchParams();
-  if (next.tag) params.set("tag", next.tag);
-  if (next.sort && next.sort !== "desc") params.set("sort", next.sort);
-  const qs = params.toString();
-  return qs ? `/blog?${qs}` : "/blog";
-}
-
-export default async function BlogHome({ searchParams }: { searchParams: Promise<{ tag?: string; sort?: string }> }) {
-  const { tag, sort } = await searchParams;
-  const sortOrder: SortOrder = sort === "asc" || sort === "views" ? sort : "desc";
-  const allArticles = await getListedArticles();
-
-  const tagCounts = new Map<string, number>();
-  for (const article of allArticles) {
-    for (const keyword of article.keywords) tagCounts.set(keyword, (tagCounts.get(keyword) ?? 0) + 1);
-  }
-  const allTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
-
-  const filtered = tag ? allArticles.filter((article) => article.keywords.includes(tag)) : allArticles;
-  const articles = [...filtered].sort((a, b) => {
-    if (sortOrder === "views") return b.views - a.views;
-    return sortOrder === "asc" ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt);
-  });
+export default async function BlogHome({ searchParams }: { searchParams: Promise<{ tag?: string; sort?: string; view?: string }> }) {
+  const { tag, sort, view } = await searchParams;
+  const articles = await getListedArticles();
 
   return (
-    <main className="shell monochrome glass-ui">
+    <main className="shell notes-shell monochrome glass-ui">
       <header className="home-header">
         <div className="home-nav"><Logo href="/" mark={false} /><div className="nav-actions"><AdminLink /><LanguageToggle /><ThemeToggle /></div></div>
-        <h1 className="home-title">Blog</h1>
       </header>
 
-      <section className="feed" aria-labelledby="latest-title">
-        <div className="section-heading">
-          <h2 id="latest-title" className="feed-title"><Bi fr="Derniers articles" en="Latest articles" /></h2>
-          <div className="section-heading-right">
-            {allTags.length ? (
-              <TagPicker
-                key={tag ?? ""}
-                active={tag}
-                resetHref={buildHref({ sort: sortOrder })}
-                items={allTags.map(([keyword, count]) => ({ keyword, count, href: buildHref({ tag: keyword, sort: sortOrder }) }))}
-              />
-            ) : null}
-            <div className="sort-control">
-              <span><Bi fr="Trier" en="Sort" /></span>
-              <Link href={buildHref({ tag, sort: "desc" })} className={sortOrder === "desc" ? "active" : undefined}><Bi fr="Plus récents" en="Newest" /></Link>
-              <Link href={buildHref({ tag, sort: "asc" })} className={sortOrder === "asc" ? "active" : undefined}><Bi fr="Plus anciens" en="Oldest" /></Link>
-              <Link href={buildHref({ tag, sort: "views" })} className={sortOrder === "views" ? "active" : undefined}><Bi fr="Plus vues" en="Most viewed" /></Link>
-            </div>
-          </div>
+      <NotesApp articles={articles} tag={tag} sort={parseSort(sort)} view={view}>
+        <div className="notes-placeholder">
+          <h1>Blog</h1>
+          <p><Bi fr="Choisis une note pour la lire." en="Pick a note to read it." /></p>
         </div>
-        {tag ? <p className="filter-note"><Bi fr="Filtré par" en="Filtered by" /> <strong>#{tag}</strong><Link href={buildHref({ sort: sortOrder })}><Bi fr="réinitialiser" en="reset" /> ✕</Link></p> : null}
-        {articles.length ? <div className="glass-group">{articles.map((article) => <ArticleCard article={article} key={article.slug} />)}</div> : (
-          <div className="empty">
-            <span>∅</span>
-            {tag ? <p><Bi fr={`Aucun article avec le mot-clé #${tag}.`} en={`No article with the tag #${tag}.`} /></p> : <p><Bi fr="Aucun article publié pour le moment." en="No articles published yet." /></p>}
-            {tag ? <Link href={buildHref({ sort: sortOrder })}><Bi fr="Voir tous les articles →" en="View all articles →" /></Link> : null}
-          </div>
-        )}
-      </section>
+      </NotesApp>
+
       <footer>
         <span>© {new Date().getFullYear()} koddeur</span>
         <nav className="footer-links">
