@@ -862,3 +862,20 @@ button.key.key-return:active { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28))
 .notes-doc .editor-action:hover { color: var(--n-ink); border-color: var(--n-line); background: var(--n-folder-on); }
 .notes-doc .editor-action:active { transform: scale(.96); }
 .notes-doc .editor-action:focus-visible { outline: 2px solid var(--n-soft); outline-offset: 2px; }
+
+/* The laptop slid down under the blog must not stretch the page: clip what it pushes past the shell. */
+.shell.home-test { overflow-y: clip; }
+
+/* Shadow on the blog window above the laptop. The page is black, so a dark drop shadow alone would be
+   invisible: a soft light halo lifts the window, a dark shadow gives it depth. Light theme: plain drop shadow. */
+.rig-panel-blog .notes-app { box-shadow: 0 0 0 .5px rgba(255, 255, 255, .1), 0 0 90px rgba(255, 255, 255, .07), 0 30px 80px rgba(0, 0, 0, .7); }
+:root[data-theme="light"] .rig-panel-blog .notes-app { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 12px 30px rgba(0, 0, 0, .1), 0 30px 80px rgba(0, 0, 0, .18); }
+
+/* Round toolbar button at the top right of the note, like macOS Notes' toolbar (theme switch). */
+.notes-round { display: grid; place-items: center; width: 32px; height: 32px; margin-left: auto; padding: 0; border: 1px solid var(--n-line); border-radius: 50%; color: var(--n-soft); background: var(--n-hover); cursor: pointer; font-size: 15px; transition: color .15s ease, background .15s ease, transform .16s cubic-bezier(.23, 1, .32, 1); }
+.notes-round:hover { color: var(--n-ink); background: var(--n-folder-on); }
+.notes-round:active { transform: scale(.94); }
+.notes-round:focus-visible { outline: 2px solid var(--n-soft); outline-offset: 2px; }
+.notes-round .theme-icon { display: grid; place-items: center; }
+.notes-round + .notes-round { margin-left: 0; }
+.notes-round .lang-icon { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; }

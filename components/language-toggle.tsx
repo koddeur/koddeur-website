@@ -28,8 +28,18 @@ export function LanguageToggle({ className = "theme-toggle lang-toggle" }: { cla
     setLang(resolved);
   }, []);
 
+  // Follow the attribute so this button stays right when the FR / EN keys or another toggle switch it.
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      const current = document.documentElement.getAttribute("data-lang");
+      if (current === "en" || current === "fr") setLang(current);
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
+    return () => observer.disconnect();
+  }, []);
+
   function toggle() {
-    const next: Lang = lang === "en" ? "fr" : "en";
+    const next: Lang = document.documentElement.getAttribute("data-lang") === "en" ? "fr" : "en";
     applyLang(next);
     setLang(next);
   }

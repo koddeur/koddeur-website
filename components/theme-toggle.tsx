@@ -28,8 +28,19 @@ export function ThemeToggle({ className = "theme-toggle" }: { className?: string
     setTheme(resolved);
   }, []);
 
+  // Several toggles can be on screen (the F1 key, the blog window's button): follow the attribute
+  // so each icon stays right whichever one was pressed.
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      const current = document.documentElement.getAttribute("data-theme");
+      if (current === "light" || current === "dark") setTheme(current);
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+
   function toggle() {
-    const next: Theme = theme === "light" ? "dark" : "light";
+    const next: Theme = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
     applyTheme(next);
     setTheme(next);
   }

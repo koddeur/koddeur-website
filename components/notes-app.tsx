@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { highlightTitle } from "@/components/highlighted-title";
 import { NotesResizer } from "@/components/notes-resizer";
+import { LanguageToggle } from "@/components/language-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Bi } from "@/components/i18n";
 import type { Article } from "@/lib/articles";
 import { formatDate } from "@/lib/format";
@@ -122,6 +124,8 @@ export function NotesApp({ articles, tag, sort, activeSlug, view, close, childre
       <section className="notes-doc">
         <div className="notes-toolbar">
           <Link href={blogHref({ tag, sort })} className="notes-back">‹ {tag ? `#${tag}` : <Bi fr="Notes" en="Notes" />}</Link>
+          <LanguageToggle className="notes-round notes-lang" />
+          <ThemeToggle className="notes-round notes-theme" />
         </div>
         <div className="notes-scroll notes-doc-body">{children}</div>
       </section>
