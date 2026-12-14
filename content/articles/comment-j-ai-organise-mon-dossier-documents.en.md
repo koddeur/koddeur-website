@@ -1,5 +1,5 @@
 ---
-title: "How I Organized My Documents Folder"
+title: "How I organized *My Documents* folder"
 description: "All my papers fit in a single folder on my Mac, and I can find any document in a few seconds. Here's how I organize it."
 ---
 
