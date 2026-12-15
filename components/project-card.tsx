@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/format";
+import { formatYear } from "@/lib/format";
 import { Bi } from "@/components/i18n";
 import type { Project } from "@/lib/projects";
 import { ProjectThumb } from "@/components/project-thumb";
@@ -11,7 +11,7 @@ export function ProjectCard({ project }: { project: Project }) {
     <article className={`project-card${showImage ? "" : " no-image"}`}>
       <div className="project-card-main">
         <div className="article-meta">
-          <time>{formatDate(project.date)}</time>
+          <time dateTime={project.date}>{formatYear(project.date)}</time>
           {!project.hideStatus ? (
             <span className={`status-badge status-${project.status}`}>
               {project.status === "closed" ? <Bi fr="Hors-ligne" en="Offline" /> : <Bi fr="En ligne" en="Online" />}

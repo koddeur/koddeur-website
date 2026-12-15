@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/format";
+import { formatYear } from "@/lib/format";
 import { Bi } from "@/components/i18n";
 import { MarkdownContent } from "@/components/markdown-content";
 import { ProjectGallery } from "@/components/project-gallery";
@@ -16,7 +16,7 @@ export function ProjectDetail({ project }: { project: Project }) {
       {!project.hideImage ? <ProjectGallery images={project.images} alt={project.name} /> : null}
       <header className="project-detail-head">
         <div className="article-meta">
-          <time>{formatDate(project.date)}</time>
+          <time dateTime={project.date}>{formatYear(project.date)}</time>
           {!project.hideStatus ? (
             <span className={`status-badge status-${project.status}`}>
               {project.status === "closed" ? <Bi fr="Hors-ligne" en="Offline" /> : <Bi fr="En ligne" en="Online" />}
