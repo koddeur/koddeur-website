@@ -879,3 +879,24 @@ button.key.key-return:active { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28))
 .notes-round .theme-icon { display: grid; place-items: center; }
 .notes-round + .notes-round { margin-left: 0; }
 .notes-round .lang-icon { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; }
+
+/* Projects panel as a Finder window (components/projects-content.tsx): a grid of folders, then
+   the open project's details with no border around them. */
+.project-folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px 6px; margin: 0; padding: 18px 14px; list-style: none; }
+.project-folder { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 10px 4px 8px; border: 0; border-radius: 10px; color: var(--mw-ink); background: none; cursor: pointer; font: inherit; text-align: center; transition: background .15s ease, transform .16s cubic-bezier(.23, 1, .32, 1); }
+.project-folder:hover { background: var(--mw-line); }
+.project-folder:active { transform: scale(.96); }
+.project-folder:focus-visible { outline: 2px solid var(--mw-soft); outline-offset: 2px; }
+.project-folder-icon { width: 64px; height: 52px; margin-bottom: 2px; }
+.project-folder-name { font-size: 12.5px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.project-folder-status { color: var(--mw-soft); font-size: 11px; }
+.projects-bar { display: flex; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--mw-line); }
+.projects-back { padding: 4px 12px; border: 1px solid var(--mw-line); border-radius: 999px; color: var(--mw-soft); background: none; cursor: pointer; font: inherit; font-size: 12px; transition: color .15s ease, background .15s ease; }
+.projects-back:hover { color: var(--mw-ink); background: var(--mw-line); }
+.projects-detail .project-card, .projects-detail .project-card.no-image { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 20px 18px; }
+.projects-detail .project-card::before { display: none; }
+.mac-window .feed:has(.project-folders), .mac-window .feed.projects-detail { border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mac-window .feed:has(.project-folders) .section-heading { border-bottom: 0; }
+.projects-detail .project-thumb { border: 0; box-shadow: none; }
+/* Project count next to the Projects window title (app/(desk)/layout.tsx). */
+.mac-title-count { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); color: var(--mw-soft); font-size: 12px; font-weight: 400; }

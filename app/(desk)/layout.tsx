@@ -25,7 +25,7 @@ export default async function DeskLayout({ children }: { children: React.ReactNo
         socials={socialKeys}
         contact={<MacWindow className="mac-window-compose" title={<Bi fr="Nouveau message" en="New message" />}><ContactForm /></MacWindow>}
         blog={children}
-        projects={<MacWindow title={<Bi fr="Projets" en="Projects" />}><ProjectsContent projects={projects} /></MacWindow>}
+        projects={<MacWindow title={<><Bi fr="Projets" en="Projects" /><span className="mac-title-count">{projects.length} <Bi fr="projets" en="projects" /></span></>}><ProjectsContent projects={projects} /></MacWindow>}
         about={<MacWindow title={<Bi fr="À propos" en="About" />}><AboutContent /></MacWindow>}
       />
     </main>
