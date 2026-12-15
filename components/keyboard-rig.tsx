@@ -10,6 +10,8 @@ import { Bi } from "@/components/i18n";
 // (on screen or physical) goes to `onArrow` first, which returns true when it handled it, or a delay in
 // ms to wait before sliding (e.g. while the laptop's lid closes).
 const PEEK = 16;
+// Slides that have their own URL (/blog and articles: down, /projets: right), see home-keyboard.tsx.
+const ROUTED: Stow[] = ["down", "right"];
 
 export type Stow = "up" | "down" | "right" | "left";
 
@@ -20,11 +22,11 @@ const RECALL_KEY: Record<Stow, string> = { up: "ArrowUp", down: "ArrowDown", rig
 const STOW_KEY: Record<string, Stow> = { ArrowDown: "up", ArrowUp: "down", ArrowLeft: "right", ArrowRight: "left" };
 const RECALL_GLYPH: Record<Stow, string> = { up: "▾", down: "▴", right: "◂", left: "▸" };
 
-// `blogOpen` comes from the URL (/blog, /articles/*): the laptop slides down to match it. `onStow`
+// `routed` comes from the URL (/blog and /articles/*: down, /projets: right): the laptop slides to match it. `onStow`
 // reports every slide the visitor triggers (keys, recall tab, red light), so the URL can follow.
-type Props = { children: ReactNode; contact: ReactNode; blog: ReactNode; projects: ReactNode; about: ReactNode; blogOpen?: boolean; onStow?: (direction: Stow | null) => void; onEscape?: () => void; onArrow?: (key: string) => boolean | number };
+type Props = { children: ReactNode; contact: ReactNode; blog: ReactNode; projects: ReactNode; about: ReactNode; routed?: Stow | null; onStow?: (direction: Stow | null) => void; onEscape?: () => void; onArrow?: (key: string) => boolean | number };
 
-export function KeyboardRig({ children, contact, blog, projects, about, blogOpen = false, onStow, onEscape, onArrow }: Props) {
+export function KeyboardRig({ children, contact, blog, projects, about, routed = null, onStow, onEscape, onArrow }: Props) {
   const rig = useRef<HTMLDivElement>(null);
   const [stowed, setStowed] = useState<{ direction: Stow; x: number; y: number } | null>(null);
   const stowedRef = useRef(stowed);
@@ -63,9 +65,9 @@ export function KeyboardRig({ children, contact, blog, projects, about, blogOpen
   // Follow the URL (first load, browser back / forward) without reporting it back.
   useEffect(() => {
     const current = stowedRef.current;
-    if (blogOpen && current?.direction !== "down") setStowed({ direction: "down", ...measure("down") });
-    else if (!blogOpen && current?.direction === "down") setStowed(null);
-  }, [blogOpen, measure]);
+    if (routed && current?.direction !== routed) setStowed({ direction: routed, ...measure(routed) });
+    else if (!routed && current && ROUTED.includes(current.direction)) setStowed(null);
+  }, [routed, measure]);
   const onEscapeRef = useRef(onEscape);
   useEffect(() => {
     onEscapeRef.current = onEscape;

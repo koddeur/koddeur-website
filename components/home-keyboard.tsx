@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Bi } from "@/components/i18n";
-import { ArrowKey, EscKey, KeyboardRig, useRig } from "@/components/keyboard-rig";
+import { ArrowKey, EscKey, KeyboardRig, useRig, type Stow } from "@/components/keyboard-rig";
 import { LanguageKey } from "@/components/language-key";
 import { KeySoundKey } from "@/components/key-sound";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -34,11 +34,14 @@ const SOCIAL_NAMES: Record<string, string> = {
 };
 
 const PAGES = {
-  projects: { href: "/projects", label: <Bi fr="projets" en="projects" /> },
+  projects: { href: "/projets", label: <Bi fr="projets" en="projects" /> },
   about: { href: "/about", label: <Bi fr="à propos" en="about" /> },
 };
 
-const isBlogPath = (pathname: string) => pathname === "/blog" || pathname.startsWith("/articles/");
+// Slides that have their own URL: the blog (above the laptop) and the projects (on its left).
+const STOW_PATH: Partial<Record<Stow, string>> = { down: "/blog", right: "/projets" };
+const routeOf = (pathname: string): Stow | null =>
+  pathname === "/blog" || pathname.startsWith("/articles/") ? "down" : pathname === "/projets" ? "right" : null;
 
 // Socials with a captured screenshot in /public/previews/<id>.jpg (external sites refuse to be
 // framed). The others fall back to a card with their icon, name and URL.
@@ -144,15 +147,18 @@ function PanelKey({ panel, settle, className, label, symbol = "⌘" }: { panel: 
 
 export function HomeKeyboard({ socials, contact, blog, projects, about }: { socials: Social[]; contact: ReactNode; blog: ReactNode; projects: ReactNode; about: ReactNode }) {
   const router = useRouter();
-  const blogOpen = isBlogPath(usePathname() || "");
-  const blogOpenRef = useRef(blogOpen);
+  const routed = routeOf(usePathname() || "");
+  const routedRef = useRef(routed);
   useEffect(() => {
-    blogOpenRef.current = blogOpen;
-  }, [blogOpen]);
-  // Showing / hiding the blog panel moves the URL between / and /blog (other slides leave it alone).
-  const onStow = useCallback((direction: string | null) => {
-    if (direction === "down" && !blogOpenRef.current) router.push("/blog", { scroll: false });
-    else if (direction !== "down" && blogOpenRef.current) router.push("/", { scroll: false });
+    routedRef.current = routed;
+  }, [routed]);
+  // Showing / hiding the blog or the projects moves the URL between /, /blog and /projets
+  // (the contact and about slides leave it at /).
+  const onStow = useCallback((direction: Stow | null) => {
+    if (direction === routedRef.current) return;
+    const path = (direction && STOW_PATH[direction]) || "/";
+    if (path === "/" && !routedRef.current) return;
+    router.push(path, { scroll: false });
   }, [router]);
   const [target, setTarget] = useState<Target | null>(null);
   const [closed, setClosed] = useState(true);
@@ -253,7 +259,7 @@ export function HomeKeyboard({ socials, contact, blog, projects, about }: { soci
 
 
   return (
-    <KeyboardRig contact={contact} blog={blog} projects={projects} about={about} blogOpen={blogOpen} onStow={onStow} onEscape={onEscape} onArrow={onArrow}>
+    <KeyboardRig contact={contact} blog={blog} projects={projects} about={about} routed={routed} onStow={onStow} onEscape={onEscape} onArrow={onArrow}>
       <div className="monitor" data-closed={closed || undefined} data-shut={shut || undefined} data-unshutting={unshutting || undefined} aria-live="polite">
         <div className="monitor-screen" aria-hidden={closed || undefined}>
           <Screen target={screen} />

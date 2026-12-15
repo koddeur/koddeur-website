@@ -48,7 +48,7 @@ export function NotFoundView() {
         <div className="not-found-links landing-links">
           <Link href="/" className="landing-link"><Bi fr="Accueil" en="Home" /></Link>
           <Link href="/blog" className="landing-link">Blog</Link>
-          <Link href="/projects" className="landing-link"><Bi fr="Projets" en="Projects" /></Link>
+          <Link href="/projets" className="landing-link"><Bi fr="Projets" en="Projects" /></Link>
         </div>
       </div>
 
@@ -80,7 +80,7 @@ export function NotFoundView() {
         <nav className="footer-links">
           <Link href="/"><Bi fr="Accueil" en="Home" /></Link>
           <Link href="/blog">Blog</Link>
-          <Link href="/projects"><Bi fr="Projets" en="Projects" /></Link>
+          <Link href="/projets"><Bi fr="Projets" en="Projects" /></Link>
           <Link href="/about">About</Link>
           <Link href="/devis"><Bi fr="Devis" en="Quote" /></Link>
         </nav>
