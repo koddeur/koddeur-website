@@ -7,6 +7,8 @@ import type { Project } from "@/lib/projects";
 // One project opened from its folder: photo gallery on top, then title, meta and links, then the
 // Markdown presentation (the summary when there is none).
 export function ProjectDetail({ project }: { project: Project }) {
+  const link = project.hideLink ? "" : project.link;
+  const githubUrl = project.hideGithub ? "" : project.githubUrl;
   const contentFr = project.content || project.description;
   const contentEn = project.en?.content || project.en?.description || contentFr;
   return (
@@ -22,15 +24,15 @@ export function ProjectDetail({ project }: { project: Project }) {
           ) : null}
         </div>
         <h2><Bi fr={project.name} en={project.en?.name ?? project.name} /></h2>
-        {project.link || project.githubUrl ? (
+        {link || githubUrl ? (
           <div className="project-links">
-            {project.link ? (
-              <a href={project.link} target="_blank" rel="noreferrer" className="read-link" aria-label={`${project.name} — link`}>
+            {link ? (
+              <a href={link} target="_blank" rel="noreferrer" className="read-link" aria-label={`${project.name} — link`}>
                 <Bi fr="visiter" en="visit" /> <span className="arrow">↗</span>
               </a>
             ) : null}
-            {project.githubUrl ? (
-              <a href={project.githubUrl} target="_blank" rel="noreferrer" className="read-link" aria-label={`GitHub — ${project.name}`}>
+            {githubUrl ? (
+              <a href={githubUrl} target="_blank" rel="noreferrer" className="read-link" aria-label={`GitHub — ${project.name}`}>
                 github <span className="arrow">↗</span>
               </a>
             ) : null}

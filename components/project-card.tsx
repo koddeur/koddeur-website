@@ -4,6 +4,8 @@ import type { Project } from "@/lib/projects";
 import { ProjectThumb } from "@/components/project-thumb";
 
 export function ProjectCard({ project }: { project: Project }) {
+  const link = project.hideLink ? "" : project.link;
+  const githubUrl = project.hideGithub ? "" : project.githubUrl;
   const showImage = project.image && !project.hideImage;
   return (
     <article className={`project-card${showImage ? "" : " no-image"}`}>
@@ -18,15 +20,15 @@ export function ProjectCard({ project }: { project: Project }) {
         </div>
         <h2><Bi fr={project.name} en={project.en?.name ?? project.name} /></h2>
         <p><Bi fr={project.description} en={project.en?.description ?? project.description} /></p>
-        {project.link || project.githubUrl ? (
+        {link || githubUrl ? (
           <div className="project-links">
-            {project.link ? (
-              <a href={project.link} target="_blank" rel="noreferrer" className="read-link" aria-label={`${project.name} — link`}>
+            {link ? (
+              <a href={link} target="_blank" rel="noreferrer" className="read-link" aria-label={`${project.name} — link`}>
                 <Bi fr="visiter" en="visit" /> <span className="arrow">↗</span>
               </a>
             ) : null}
-            {project.githubUrl ? (
-              <a href={project.githubUrl} target="_blank" rel="noreferrer" className="read-link" aria-label={`GitHub — ${project.name}`}>
+            {githubUrl ? (
+              <a href={githubUrl} target="_blank" rel="noreferrer" className="read-link" aria-label={`GitHub — ${project.name}`}>
                 github <span className="arrow">↗</span>
               </a>
             ) : null}

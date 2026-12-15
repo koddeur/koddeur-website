@@ -24,6 +24,9 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
   const [imageUrl, setImageUrl] = useState("");
   const [hideImage, setHideImage] = useState(latestProject?.hideImage ?? false);
   const [hideStatus, setHideStatus] = useState(latestProject?.hideStatus ?? false);
+  const [hideLink, setHideLink] = useState(latestProject?.hideLink ?? false);
+  const [hideGithub, setHideGithub] = useState(latestProject?.hideGithub ?? false);
+  const [hidden, setHidden] = useState(latestProject?.hidden ?? false);
   const [description, setDescription] = useState(latestProject?.description ?? "");
   const [content, setContent] = useState(latestProject?.content ?? "");
   const [nameEn, setNameEn] = useState(latestProject?.en?.name ?? "");
@@ -48,6 +51,9 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
     setImageUrl("");
     setHideImage(project.hideImage);
     setHideStatus(project.hideStatus);
+    setHideLink(project.hideLink);
+    setHideGithub(project.hideGithub);
+    setHidden(project.hidden);
     setDescription(project.description);
     setContent(project.content);
     setNameEn(project.en?.name ?? "");
@@ -61,7 +67,7 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
 
   function resetEditor() {
     setEditingSlug(null);
-    setName(""); setDate(today()); setImages([]); setImageUrl(""); setHideImage(false); setHideStatus(false); setDescription(""); setContent(""); setNameEn(""); setDescriptionEn(""); setContentEn(""); setGithubUrl(""); setLink(""); setProjectStatus("online"); setFormStatus(null);
+    setName(""); setDate(today()); setImages([]); setImageUrl(""); setHideImage(false); setHideStatus(false); setHideLink(false); setHideGithub(false); setHidden(false); setDescription(""); setContent(""); setNameEn(""); setDescriptionEn(""); setContentEn(""); setGithubUrl(""); setLink(""); setProjectStatus("online"); setFormStatus(null);
   }
 
   // Several files at once, uploaded one after the other and appended in the chosen order.
@@ -107,7 +113,7 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
       setFormStatus({ type: "error", message: "La date n'est pas valide." }); setLoading(false); return;
     }
     try {
-      const response = await fetch(editingSlug ? `/api/projects/${editingSlug}` : "/api/projects", { method: editingSlug ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, date, images, hideImage, hideStatus, description, content, githubUrl, link, status: projectStatus, nameEn, descriptionEn, contentEn }) });
+      const response = await fetch(editingSlug ? `/api/projects/${editingSlug}` : "/api/projects", { method: editingSlug ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, date, images, hideImage, hideStatus, hideLink, hideGithub, hidden, description, content, githubUrl, link, status: projectStatus, nameEn, descriptionEn, contentEn }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       const wasNew = !editingSlug;
@@ -140,7 +146,7 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
       <p>Ajoutez directement un <code>.md</code> dans <code>content/projects</code> : il apparaîtra ici après rechargement.</p>
       <div className="article-index-list">
         {projects.map((project) => <button type="button" key={project.slug} className={editingSlug === project.slug ? "article-choice active" : "article-choice"} onClick={() => startEditing(project)}>
-          <span>{project.name}</span><small>{project.date.slice(0, 10).replaceAll("-", "/")}</small>
+          <span>{project.name}</span><small>{project.hidden ? "masqué · " : ""}{project.date.slice(0, 10).replaceAll("-", "/")}</small>
         </button>)}
       </div>
     </aside>
@@ -151,6 +157,7 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
           {editingProject?.githubUrl ? <a href={editingProject.githubUrl} target="_blank" rel="noreferrer" className="editor-action primary">Voir sur GitHub ↗</a> : null}
         </div>
       </div>
+      <div className="field field-toggle field-check"><input id="visible" type="checkbox" checked={!hidden} onChange={(event) => setHidden(!event.target.checked)} /><label htmlFor="visible">Projet visible sur le site</label></div>
       <div className="field"><label htmlFor="name">Nom <span>{name.length}/{limits.name}</span></label><input id="name" value={name} maxLength={limits.name} onChange={(event) => setName(event.target.value)} placeholder="Nom du projet" required /></div>
       <div className="field"><label htmlFor="description">Résumé <span>{description.length}/{limits.description}</span></label><textarea id="description" value={description} maxLength={limits.description} onChange={(event) => setDescription(event.target.value)} placeholder="Une phrase qui résume le projet (aperçus, référencement)." rows={2} required /></div>
       <div className="field"><label htmlFor="content">Présentation <span>markdown · facultatif</span></label><textarea id="content" className="markdown-input" value={content} maxLength={limits.content} onChange={(event) => setContent(event.target.value)} placeholder={"## Le projet\n\nTitres, **gras**, listes, [liens](https://…), `code`…\nVide : le résumé est affiché à la place."} rows={10} /></div>
@@ -180,7 +187,9 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
       </div>
       <div className="field field-toggle field-check"><input id="showImage" type="checkbox" checked={!hideImage} onChange={(event) => setHideImage(!event.target.checked)} /><label htmlFor="showImage">Afficher les photos</label></div>
       <div className="field"><label htmlFor="link">Lien du projet <span>facultatif</span></label><input id="link" type="url" value={link} maxLength={limits.link} onChange={(event) => setLink(event.target.value)} placeholder="https://mon-projet.com" /></div>
+      <div className="field field-toggle field-check"><input id="showLink" type="checkbox" checked={!hideLink} onChange={(event) => setHideLink(!event.target.checked)} /><label htmlFor="showLink">Afficher le lien du site</label></div>
       <div className="field"><label htmlFor="githubUrl">Lien GitHub <span>facultatif</span></label><input id="githubUrl" type="url" value={githubUrl} maxLength={limits.githubUrl} onChange={(event) => setGithubUrl(event.target.value)} placeholder="https://github.com/…" /></div>
+      <div className="field field-toggle field-check"><input id="showGithub" type="checkbox" checked={!hideGithub} onChange={(event) => setHideGithub(!event.target.checked)} /><label htmlFor="showGithub">Afficher le lien GitHub</label></div>
       <div className="field"><label htmlFor="status">Statut</label>
         <select id="status" value={projectStatus} onChange={(event) => setProjectStatus(event.target.value as ProjectStatus)}>
           {(Object.keys(statusLabels) as ProjectStatus[]).map((value) => <option key={value} value={value}>{statusLabels[value]}</option>)}

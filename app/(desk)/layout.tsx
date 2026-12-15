@@ -4,7 +4,7 @@ import { HomeKeyboard } from "@/components/home-keyboard";
 import { MacWindow } from "@/components/mac-window";
 import { Bi } from "@/components/i18n";
 import { ProjectsContent } from "@/components/projects-content";
-import { getProjects } from "@/lib/projects";
+import { getListedProjects } from "@/lib/projects";
 import { socials } from "@/lib/site";
 
 // The desk: the home page laptop, shared by /, /blog and /articles/[slug]. Each of those pages only
@@ -18,7 +18,7 @@ const codingame = socials.find((social) => social.id === "codingame")!;
 const socialKeys = [...keyboardSocials.slice(0, 5), codingame, ...keyboardSocials.slice(5), { id: "promethee", href: "https://www.promethee.io/koddeur" }];
 
 export default async function DeskLayout({ children }: { children: React.ReactNode }) {
-  const projects = await getProjects();
+  const projects = await getListedProjects();
   return (
     <main className="shell home-test">
       <HomeKeyboard

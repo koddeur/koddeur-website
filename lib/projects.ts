@@ -25,6 +25,11 @@ export type Project = {
   images: string[];
   hideImage: boolean;
   hideStatus: boolean;
+  // Keep the URL but hide its button.
+  hideLink: boolean;
+  hideGithub: boolean;
+  // Hidden projects stay in the admin but are left out of every public listing.
+  hidden: boolean;
   // Short summary (one line, plain text) and long presentation (Markdown, the file body).
   description: string;
   content: string;
@@ -72,6 +77,9 @@ export function parseProject(source: string, slug: string): Project | null {
     images,
     hideImage: unquote(fields.hideImage || "") === "true",
     hideStatus: unquote(fields.hideStatus || "") === "true",
+    hideLink: unquote(fields.hideLink || "") === "true",
+    hideGithub: unquote(fields.hideGithub || "") === "true",
+    hidden: unquote(fields.hidden || "") === "true",
     description: unquote(fields.description),
     content: match[2].trim(),
     githubUrl: unquote(fields.githubUrl || ""),
@@ -123,6 +131,11 @@ export async function getProjects(): Promise<Project[]> {
   }
 }
 
+// Public side (site, suggestions): hidden projects left out.
+export async function getListedProjects(): Promise<Project[]> {
+  return (await getProjects()).filter((project) => !project.hidden);
+}
+
 export async function getProject(slug: string) {
   const project = parseProject(await fs.readFile(path.join(projectsDirectory, `${slug}.md`), "utf8"), slug);
   if (project) project.en = await readTranslation(slug);
@@ -132,7 +145,7 @@ export async function getProject(slug: string) {
 // Shared by the create and update routes: validated fields, then the two Markdown files.
 
 export type ProjectInput = {
-  name: string; description: string; content: string; images: string[]; hideImage: boolean; hideStatus: boolean;
+  name: string; description: string; content: string; images: string[]; hideImage: boolean; hideStatus: boolean; hideLink: boolean; hideGithub: boolean; hidden: boolean;
   githubUrl: string; link: string; status: ProjectStatus; nameEn: string; descriptionEn: string; contentEn: string;
 };
 
@@ -145,6 +158,7 @@ export function readProjectInput(payload: Record<string, unknown>): ProjectInput
   const input: ProjectInput = {
     name: text(payload.name), description: text(payload.description), content: text(payload.content), images,
     hideImage: payload.hideImage === true, hideStatus: payload.hideStatus === true,
+    hideLink: payload.hideLink === true, hideGithub: payload.hideGithub === true, hidden: payload.hidden === true,
     githubUrl: text(payload.githubUrl), link: text(payload.link), status: parseStatus(text(payload.status)),
     nameEn: text(payload.nameEn), descriptionEn: text(payload.descriptionEn), contentEn: text(payload.contentEn),
   };
@@ -171,6 +185,9 @@ export function serializeProject(input: ProjectInput, date: string) {
     `images: ${JSON.stringify(input.images)}`,
     ...(input.hideImage ? ["hideImage: true"] : []),
     ...(input.hideStatus ? ["hideStatus: true"] : []),
+    ...(input.hideLink ? ["hideLink: true"] : []),
+    ...(input.hideGithub ? ["hideGithub: true"] : []),
+    ...(input.hidden ? ["hidden: true"] : []),
     `description: ${yamlString(oneLine(input.description))}`,
     `githubUrl: ${yamlString(input.githubUrl)}`,
     `link: ${yamlString(input.link)}`,
