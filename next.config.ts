@@ -6,8 +6,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/home", destination: "/", permanent: true },
-      // The projects page became the laptop's left panel at /projets.
-      { source: "/projects", destination: "/projets", permanent: false },
+      // /projets was the projects panel's URL for a day.
+      { source: "/projets", destination: "/projects", permanent: false },
     ];
   },
 };

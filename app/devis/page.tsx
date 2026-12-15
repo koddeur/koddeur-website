@@ -25,7 +25,7 @@ export default function QuotePage() {
         <nav className="footer-links">
           <Link href="/"><Bi fr="Accueil" en="Home" /></Link>
           <Link href="/blog">Blog</Link>
-          <Link href="/projets"><Bi fr="Projets" en="Projects" /></Link>
+          <Link href="/projects"><Bi fr="Projets" en="Projects" /></Link>
           <Link href="/about">About</Link>
           <Link href="/devis"><Bi fr="Devis" en="Quote" /></Link>
         </nav>

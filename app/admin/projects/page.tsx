@@ -19,7 +19,7 @@ export default async function AdminProjectsPage() {
       </div>
     </header>
     <AdminSectionSwitch active="projects" />
-    <section className="admin-heading"><span className="eyebrow">admin / projets</span><h1>Mes projets</h1><p><Link href="/projets" className="preview-link">Voir les projets ↗</Link></p></section>
+    <section className="admin-heading"><span className="eyebrow">admin / projets</span><h1>Mes projets</h1><p><Link href="/projects" className="preview-link">Voir les projets ↗</Link></p></section>
     <ProjectForm projects={projects} />
   </main>;
 }
