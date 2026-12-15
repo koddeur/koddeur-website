@@ -2,9 +2,8 @@
 
 import { ChangeEvent, FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { PROJECT_LIMITS as limits } from "@/lib/project-limits";
 import type { Project, ProjectStatus } from "@/lib/projects";
-
-const limits = { name: 60, description: 250, image: 500, githubUrl: 300, link: 300 };
 
 const statusLabels: Record<ProjectStatus, string> = {
   online: "En ligne",
@@ -21,11 +20,15 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
   const [editingSlug, setEditingSlug] = useState<string | null>(latestProject?.slug ?? null);
   const [name, setName] = useState(latestProject?.name ?? "");
   const [date, setDate] = useState(latestProject ? latestProject.date.slice(0, 10) : today);
-  const [image, setImage] = useState(latestProject?.image ?? "");
+  const [images, setImages] = useState<string[]>(latestProject?.images ?? []);
+  const [imageUrl, setImageUrl] = useState("");
   const [hideImage, setHideImage] = useState(latestProject?.hideImage ?? false);
+  const [hideStatus, setHideStatus] = useState(latestProject?.hideStatus ?? false);
   const [description, setDescription] = useState(latestProject?.description ?? "");
+  const [content, setContent] = useState(latestProject?.content ?? "");
   const [nameEn, setNameEn] = useState(latestProject?.en?.name ?? "");
   const [descriptionEn, setDescriptionEn] = useState(latestProject?.en?.description ?? "");
+  const [contentEn, setContentEn] = useState(latestProject?.en?.content ?? "");
   const [githubUrl, setGithubUrl] = useState(latestProject?.githubUrl ?? "");
   const [link, setLink] = useState(latestProject?.link ?? "");
   const [projectStatus, setProjectStatus] = useState<ProjectStatus>(latestProject?.status ?? "online");
@@ -41,11 +44,15 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
     setEditingSlug(project.slug);
     setName(project.name);
     setDate(project.date.slice(0, 10));
-    setImage(project.image);
+    setImages(project.images);
+    setImageUrl("");
     setHideImage(project.hideImage);
+    setHideStatus(project.hideStatus);
     setDescription(project.description);
+    setContent(project.content);
     setNameEn(project.en?.name ?? "");
     setDescriptionEn(project.en?.description ?? "");
+    setContentEn(project.en?.content ?? "");
     setGithubUrl(project.githubUrl);
     setLink(project.link);
     setProjectStatus(project.status);
@@ -54,24 +61,44 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
 
   function resetEditor() {
     setEditingSlug(null);
-    setName(""); setDate(today()); setImage(""); setHideImage(false); setDescription(""); setNameEn(""); setDescriptionEn(""); setGithubUrl(""); setLink(""); setProjectStatus("online"); setFormStatus(null);
+    setName(""); setDate(today()); setImages([]); setImageUrl(""); setHideImage(false); setHideStatus(false); setDescription(""); setContent(""); setNameEn(""); setDescriptionEn(""); setContentEn(""); setGithubUrl(""); setLink(""); setProjectStatus("online"); setFormStatus(null);
   }
 
+  // Several files at once, uploaded one after the other and appended in the chosen order.
   async function handleImageUpload(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const files = Array.from(event.target.files ?? []);
     event.target.value = "";
-    if (!file) return;
+    if (!files.length) return;
     setUploading(true); setFormStatus(null);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const response = await fetch("/api/uploads", { method: "POST", body: formData });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
-      setImage(result.url);
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await fetch("/api/uploads", { method: "POST", body: formData });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        setImages((current) => [...current, result.url]);
+      }
     } catch (error) {
       setFormStatus({ type: "error", message: error instanceof Error ? error.message : "Impossible d'envoyer l'image." });
     } finally { setUploading(false); }
+  }
+
+  function addImageUrl() {
+    const url = imageUrl.trim();
+    if (!url) return;
+    setImages((current) => [...current, url]);
+    setImageUrl("");
+  }
+
+  function moveImage(index: number, offset: number) {
+    setImages((current) => {
+      const next = [...current];
+      const target = index + offset;
+      if (target < 0 || target >= next.length) return current;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -80,7 +107,7 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
       setFormStatus({ type: "error", message: "La date n'est pas valide." }); setLoading(false); return;
     }
     try {
-      const response = await fetch(editingSlug ? `/api/projects/${editingSlug}` : "/api/projects", { method: editingSlug ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, date, image, hideImage, description, githubUrl, link, status: projectStatus, nameEn, descriptionEn }) });
+      const response = await fetch(editingSlug ? `/api/projects/${editingSlug}` : "/api/projects", { method: editingSlug ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, date, images, hideImage, hideStatus, description, content, githubUrl, link, status: projectStatus, nameEn, descriptionEn, contentEn }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       const wasNew = !editingSlug;
@@ -125,17 +152,33 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
         </div>
       </div>
       <div className="field"><label htmlFor="name">Nom <span>{name.length}/{limits.name}</span></label><input id="name" value={name} maxLength={limits.name} onChange={(event) => setName(event.target.value)} placeholder="Nom du projet" required /></div>
-      <div className="field"><label htmlFor="description">Description <span>{description.length}/{limits.description}</span></label><textarea id="description" value={description} maxLength={limits.description} onChange={(event) => setDescription(event.target.value)} placeholder="Une toute petite description." rows={2} required /></div>
+      <div className="field"><label htmlFor="description">Résumé <span>{description.length}/{limits.description}</span></label><textarea id="description" value={description} maxLength={limits.description} onChange={(event) => setDescription(event.target.value)} placeholder="Une phrase qui résume le projet (aperçus, référencement)." rows={2} required /></div>
+      <div className="field"><label htmlFor="content">Présentation <span>markdown · facultatif</span></label><textarea id="content" className="markdown-input" value={content} maxLength={limits.content} onChange={(event) => setContent(event.target.value)} placeholder={"## Le projet\n\nTitres, **gras**, listes, [liens](https://…), `code`…\nVide : le résumé est affiché à la place."} rows={10} /></div>
       <div className="field">
-        <label htmlFor="image">Image <span>{uploading ? "envoi..." : "URL ou upload"}</span></label>
+        <label htmlFor="imageUrl">Photos <span>{uploading ? "envoi..." : `${images.length}/${limits.images} · la première sert de couverture`}</span></label>
+        {images.length ? (
+          <ul className="gallery-editor">
+            {images.map((url, index) => (
+              <li key={`${url}-${index}`}>
+                <img src={url} alt="" />
+                {index === 0 ? <small>couverture</small> : null}
+                <div className="gallery-editor-actions">
+                  <button type="button" onClick={() => moveImage(index, -1)} disabled={index === 0} aria-label="Déplacer avant">←</button>
+                  <button type="button" onClick={() => moveImage(index, 1)} disabled={index === images.length - 1} aria-label="Déplacer après">→</button>
+                  <button type="button" onClick={() => setImages((current) => current.filter((_, i) => i !== index))} aria-label="Retirer la photo">✕</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <div className="image-field">
-          {image ? <img src={image} alt="" className="image-preview" /> : null}
-          <input id="image" type="text" value={image} maxLength={limits.image} onChange={(event) => setImage(event.target.value)} placeholder="https://…/image.png" />
-          <button type="button" className="reset-button" onClick={() => fileInputRef.current?.click()} disabled={uploading}>{uploading ? "envoi..." : "↑ importer une image"}</button>
-          <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} style={{ display: "none" }} />
+          <input id="imageUrl" type="text" value={imageUrl} maxLength={limits.image} onChange={(event) => setImageUrl(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addImageUrl(); } }} placeholder="https://…/image.png" />
+          <button type="button" className="reset-button" onClick={addImageUrl} disabled={!imageUrl.trim() || images.length >= limits.images}>+ ajouter l&rsquo;URL</button>
+          <button type="button" className="reset-button" onClick={() => fileInputRef.current?.click()} disabled={uploading || images.length >= limits.images}>{uploading ? "envoi..." : "↑ importer des photos"}</button>
+          <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleImageUpload} style={{ display: "none" }} />
         </div>
       </div>
-      <div className="field field-toggle field-check"><input id="showImage" type="checkbox" checked={!hideImage} onChange={(event) => setHideImage(!event.target.checked)} /><label htmlFor="showImage">Afficher l&rsquo;image</label></div>
+      <div className="field field-toggle field-check"><input id="showImage" type="checkbox" checked={!hideImage} onChange={(event) => setHideImage(!event.target.checked)} /><label htmlFor="showImage">Afficher les photos</label></div>
       <div className="field"><label htmlFor="link">Lien du projet <span>facultatif</span></label><input id="link" type="url" value={link} maxLength={limits.link} onChange={(event) => setLink(event.target.value)} placeholder="https://mon-projet.com" /></div>
       <div className="field"><label htmlFor="githubUrl">Lien GitHub <span>facultatif</span></label><input id="githubUrl" type="url" value={githubUrl} maxLength={limits.githubUrl} onChange={(event) => setGithubUrl(event.target.value)} placeholder="https://github.com/…" /></div>
       <div className="field"><label htmlFor="status">Statut</label>
@@ -143,11 +186,13 @@ export function ProjectForm({ projects }: { projects: Project[] }) {
           {(Object.keys(statusLabels) as ProjectStatus[]).map((value) => <option key={value} value={value}>{statusLabels[value]}</option>)}
         </select>
       </div>
+      <div className="field field-toggle field-check"><input id="showStatus" type="checkbox" checked={!hideStatus} onChange={(event) => setHideStatus(!event.target.checked)} /><label htmlFor="showStatus">Afficher l&rsquo;état (En ligne / Hors-ligne)</label></div>
       <div className="field"><label htmlFor="date">Date</label><input id="date" type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></div>
 
       <p className="preview-note">Traduction anglaise — laissez vide pour reprendre le texte français tel quel.</p>
       <div className="field"><label htmlFor="nameEn">Nom (EN) <span>{nameEn.length}/{limits.name}</span></label><input id="nameEn" value={nameEn} maxLength={limits.name} onChange={(event) => setNameEn(event.target.value)} placeholder={name || "Project name"} /></div>
-      <div className="field"><label htmlFor="descriptionEn">Description (EN) <span>{descriptionEn.length}/{limits.description}</span></label><textarea id="descriptionEn" value={descriptionEn} maxLength={limits.description} onChange={(event) => setDescriptionEn(event.target.value)} placeholder={description || "English description"} rows={2} /></div>
+      <div className="field"><label htmlFor="descriptionEn">Résumé (EN) <span>{descriptionEn.length}/{limits.description}</span></label><textarea id="descriptionEn" value={descriptionEn} maxLength={limits.description} onChange={(event) => setDescriptionEn(event.target.value)} placeholder={description || "English summary"} rows={2} /></div>
+      <div className="field"><label htmlFor="contentEn">Présentation (EN) <span>markdown · facultatif</span></label><textarea id="contentEn" className="markdown-input" value={contentEn} maxLength={limits.content} onChange={(event) => setContentEn(event.target.value)} placeholder="Empty: the French presentation is shown." rows={8} /></div>
       {formStatus && <p className={`form-status ${formStatus.type}`} role="status">{formStatus.message}</p>}
       <div className="article-form-actions">
         <button type="submit" disabled={loading}>{loading ? "enregistrement..." : editingProject ? "Enregistrer les modifications →" : "Publier le projet →"}</button>

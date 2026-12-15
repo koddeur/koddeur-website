@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Bi } from "@/components/i18n";
 import { MacWindow } from "@/components/mac-window";
-import { ProjectCard } from "@/components/project-card";
+import { ProjectDetail } from "@/components/project-detail";
 import type { Project } from "@/lib/projects";
 
 // Projects in the home page laptop's left panel, like a Finder window: one folder per project,
@@ -31,7 +31,7 @@ export function ProjectsContent({ projects }: { projects: Project[] }) {
     return (
       <MacWindow title={title} tools={back}>
         <section className="feed projects-detail" aria-label={open.name}>
-          <ProjectCard project={open} />
+          <ProjectDetail project={open} />
         </section>
       </MacWindow>
     );
@@ -47,7 +47,7 @@ export function ProjectsContent({ projects }: { projects: Project[] }) {
               <button type="button" className="project-folder" onClick={() => setOpenSlug(project.slug)}>
                 <FolderIcon />
                 <span className="project-folder-name"><Bi fr={project.name} en={project.en?.name ?? project.name} /></span>
-                <small className="project-folder-status">{project.status === "closed" ? <Bi fr="Hors-ligne" en="Offline" /> : <Bi fr="En ligne" en="Online" />}</small>
+                {!project.hideStatus ? <small className="project-folder-status">{project.status === "closed" ? <Bi fr="Hors-ligne" en="Offline" /> : <Bi fr="En ligne" en="Online" />}</small> : null}
               </button>
             </li>
           ))}

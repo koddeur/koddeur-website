@@ -10,9 +10,11 @@ export function ProjectCard({ project }: { project: Project }) {
       <div className="project-card-main">
         <div className="article-meta">
           <time>{formatDate(project.date)}</time>
-          <span className={`status-badge status-${project.status}`}>
-            {project.status === "closed" ? <Bi fr="Hors-ligne" en="Offline" /> : <Bi fr="En ligne" en="Online" />}
-          </span>
+          {!project.hideStatus ? (
+            <span className={`status-badge status-${project.status}`}>
+              {project.status === "closed" ? <Bi fr="Hors-ligne" en="Offline" /> : <Bi fr="En ligne" en="Online" />}
+            </span>
+          ) : null}
         </div>
         <h2><Bi fr={project.name} en={project.en?.name ?? project.name} /></h2>
         <p><Bi fr={project.description} en={project.en?.description ?? project.description} /></p>

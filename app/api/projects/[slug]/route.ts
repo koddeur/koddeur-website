@@ -1,13 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { parseProject, projectsDirectory } from "@/lib/projects";
+import { parseProject, projectsDirectory, readProjectInput, serializeProject } from "@/lib/projects";
 
 export const runtime = "nodejs";
-
-const clean = (value: unknown) => typeof value === "string" ? value.trim() : "";
-const yamlString = (value: string) => JSON.stringify(value);
-const cleanStatus = (value: unknown) => (value === "closed" ? "closed" : "online");
 
 function isValidSlug(slug: string) {
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
@@ -23,28 +19,15 @@ export async function PUT(request: Request, context: RouteContext<"/api/projects
     if (!existing) return NextResponse.json({ error: "Le fichier Markdown est incomplet." }, { status: 400 });
 
     const payload = await request.json();
-    const name = clean(payload.name);
-    const image = clean(payload.image);
-    const hideImage = payload.hideImage === true;
-    const description = clean(payload.description);
-    const githubUrl = clean(payload.githubUrl);
-    const link = clean(payload.link);
-    const status = cleanStatus(payload.status);
-    if (!name || !description) return NextResponse.json({ error: "Nom et description sont requis." }, { status: 400 });
-    if (name.length > 60 || description.length > 250 || image.length > 500 || githubUrl.length > 300 || link.length > 300) {
-      return NextResponse.json({ error: "Un des champs dépasse la limite autorisée." }, { status: 400 });
-    }
-    const dateInput = clean(payload.date);
+    const input = readProjectInput(payload);
+    if (typeof input === "string") return NextResponse.json({ error: input }, { status: 400 });
+    const dateInput = typeof payload.date === "string" ? payload.date.trim() : "";
     const date = dateInput ? new Date(dateInput) : new Date(existing.date);
     if (Number.isNaN(date.getTime())) return NextResponse.json({ error: "La date n'est pas valide." }, { status: 400 });
 
-    const markdown = `---\nname: ${yamlString(name)}\ndate: ${yamlString(date.toISOString())}\nimage: ${yamlString(image)}\n${hideImage ? "hideImage: true\n" : ""}description: ${yamlString(description)}\ngithubUrl: ${yamlString(githubUrl)}\nlink: ${yamlString(link)}\nstatus: ${yamlString(status)}\n---\n`;
-    await fs.writeFile(filePath, markdown, "utf8");
-
-    const nameEn = clean(payload.nameEn) || name;
-    const descriptionEn = clean(payload.descriptionEn) || description;
-    const translationMarkdown = `---\nname: ${yamlString(nameEn)}\ndescription: ${yamlString(descriptionEn)}\n---\n`;
-    await fs.writeFile(path.join(projectsDirectory, `${slug}.en.md`), translationMarkdown, "utf8");
+    const { fr, en } = serializeProject(input, date.toISOString());
+    await fs.writeFile(filePath, fr, "utf8");
+    await fs.writeFile(path.join(projectsDirectory, `${slug}.en.md`), en, "utf8");
 
     return NextResponse.json({ slug });
   } catch (error) {

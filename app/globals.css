@@ -925,3 +925,43 @@ button.key.key-return:active { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28))
 .mac-back:focus-visible { outline: 2px solid var(--mw-accent); outline-offset: 2px; }
 :root[data-theme="light"] .mac-back { background: rgba(0, 0, 0, .04); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 0 0 .5px rgba(0, 0, 0, .1); }
 :root[data-theme="light"] .mac-back:hover { background: rgba(0, 0, 0, .08); }
+
+/* Project detail (opened folder): gallery on top, then head, then the Markdown presentation. */
+.project-detail { display: grid; gap: 18px; min-width: 0; }
+.project-gallery { display: flex; gap: 10px; margin: 0 -4px; padding: 2px 4px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; overscroll-behavior-x: contain; }
+.project-gallery-item { flex: none; height: 280px; max-width: 88%; padding: 0; overflow: hidden; border: 0; border-radius: 16px; background: var(--mw-line); box-shadow: inset 0 0 0 .5px var(--mw-line), 0 6px 18px rgba(0, 0, 0, .18); scroll-snap-align: start; cursor: zoom-in; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+.project-gallery-item:active { transform: scale(.98); }
+.project-gallery-item:focus-visible { outline: 2px solid var(--mw-accent); outline-offset: 2px; }
+.project-gallery-item img { display: block; width: auto; height: 100%; max-width: 100%; object-fit: cover; }
+.project-gallery.single .project-gallery-item { max-width: 100%; }
+.project-detail-head h2 { margin: 6px 0 0; color: var(--mw-ink); font-size: 22px; font-weight: 700; line-height: 1.25; }
+.project-detail-head .article-meta { display: flex; align-items: center; gap: 8px; color: var(--mw-soft); font-size: 12px; }
+.project-detail-head .project-links { display: flex; flex-wrap: wrap; }
+.project-detail-body { padding-top: 16px; border-top: 1px solid var(--mw-line); }
+.project-detail .prose { color: var(--mw-soft); font-size: 14px; line-height: 1.7; }
+.project-detail .prose h2 { margin: 26px 0 8px; color: var(--mw-ink); font-family: inherit; font-size: 17px; font-weight: 650; letter-spacing: 0; }
+.project-detail .prose h3 { margin: 20px 0 6px; color: var(--mw-ink); font-size: 15px; }
+.project-detail .prose p { margin: 0 0 12px; }
+.project-detail .prose ul, .project-detail .prose ol { margin: 0 0 14px; }
+.project-detail .prose li::marker { color: var(--mw-soft); }
+.project-detail .prose strong { color: var(--mw-ink); }
+.project-detail .prose a { color: var(--mw-ink); }
+.project-detail .prose code { color: var(--mw-ink); background: var(--mw-line); border-radius: 5px; }
+.project-detail .prose > :first-child { margin-top: 0; }
+.project-detail .prose > :last-child { margin-bottom: 0; }
+/* Lightbox navigation between the gallery photos. */
+.lightbox-nav { position: fixed; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: #fff; background: rgba(255, 255, 255, .14); font-size: 26px; line-height: 1; transform: translateY(-50%); cursor: pointer; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.lightbox-nav:hover { background: rgba(255, 255, 255, .24); }
+.lightbox-nav.prev { left: 16px; }
+.lightbox-nav.next { right: 16px; }
+.lightbox-count { position: fixed; bottom: 18px; left: 50%; color: rgba(255, 255, 255, .8); font-size: 12px; transform: translateX(-50%); }
+/* Admin: gallery editor. */
+.gallery-editor { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; padding: 0; list-style: none; }
+.gallery-editor li { position: relative; display: grid; gap: 4px; width: 120px; }
+.gallery-editor img { width: 120px; height: 84px; object-fit: cover; border: 1px solid var(--line); border-radius: 8px; }
+.gallery-editor small { position: absolute; top: 4px; left: 4px; padding: 0 6px; border-radius: 999px; color: #fff; background: rgba(0, 0, 0, .6); font-size: 10px; }
+.gallery-editor-actions { display: flex; gap: 4px; }
+.gallery-editor-actions button { flex: 1; padding: 2px 0; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: none; font-size: 12px; cursor: pointer; }
+.gallery-editor-actions button:disabled { opacity: .35; cursor: default; }
+.markdown-input { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; line-height: 1.6; }
+@media (max-width: 760px) { .project-gallery-item { height: 200px; } .project-detail-head h2 { font-size: 19px; } }
