@@ -38,10 +38,13 @@ const PAGES = {
   about: { href: "/about", label: <Bi fr="à propos" en="about" /> },
 };
 
-// Slides that have their own URL: the blog (above the laptop) and the projects (on its left).
-const STOW_PATH: Partial<Record<Stow, string>> = { down: "/blog", right: "/projects" };
-const routeOf = (pathname: string): Stow | null =>
-  pathname === "/blog" || pathname.startsWith("/articles/") ? "down" : pathname === "/projects" ? "right" : null;
+// Each slide has its own URL: the blog above the laptop, the projects on its left, about on its
+// right, contact below it.
+const STOW_PATH: Record<Stow, string> = { down: "/blog", right: "/projects", left: "/about", up: "/contact" };
+const routeOf = (pathname: string): Stow | null => {
+  if (pathname.startsWith("/articles/")) return "down";
+  return (Object.keys(STOW_PATH) as Stow[]).find((direction) => STOW_PATH[direction] === pathname) ?? null;
+};
 
 // Socials with a captured screenshot in /public/previews/<id>.jpg (external sites refuse to be
 // framed). The others fall back to a card with their icon, name and URL.
@@ -152,8 +155,7 @@ export function HomeKeyboard({ socials, contact, blog, projects, about }: { soci
   useEffect(() => {
     routedRef.current = routed;
   }, [routed]);
-  // Showing / hiding the blog or the projects moves the URL between /, /blog and /projects
-  // (the contact and about slides leave it at /).
+  // Every slide moves the URL (/blog, /projects, /about, /contact), recalling the laptop goes back to /.
   const onStow = useCallback((direction: Stow | null) => {
     if (direction === routedRef.current) return;
     const path = (direction && STOW_PATH[direction]) || "/";

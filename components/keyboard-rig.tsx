@@ -10,8 +10,6 @@ import { Bi } from "@/components/i18n";
 // (on screen or physical) goes to `onArrow` first, which returns true when it handled it, or a delay in
 // ms to wait before sliding (e.g. while the laptop's lid closes).
 const PEEK = 16;
-// Slides that have their own URL (/blog and articles: down, /projects: right), see home-keyboard.tsx.
-const ROUTED: Stow[] = ["down", "right"];
 
 export type Stow = "up" | "down" | "right" | "left";
 
@@ -22,7 +20,7 @@ const RECALL_KEY: Record<Stow, string> = { up: "ArrowUp", down: "ArrowDown", rig
 const STOW_KEY: Record<string, Stow> = { ArrowDown: "up", ArrowUp: "down", ArrowLeft: "right", ArrowRight: "left" };
 const RECALL_GLYPH: Record<Stow, string> = { up: "▾", down: "▴", right: "◂", left: "▸" };
 
-// `routed` comes from the URL (/blog and /articles/*: down, /projects: right): the laptop slides to match it. `onStow`
+// `routed` comes from the URL (/blog and /articles/*: down, /projects: right, /about: left, /contact: up): the laptop slides to match it. `onStow`
 // reports every slide the visitor triggers (keys, recall tab, red light), so the URL can follow.
 type Props = { children: ReactNode; contact: ReactNode; blog: ReactNode; projects: ReactNode; about: ReactNode; routed?: Stow | null; onStow?: (direction: Stow | null) => void; onEscape?: () => void; onArrow?: (key: string) => boolean | number };
 
@@ -66,7 +64,7 @@ export function KeyboardRig({ children, contact, blog, projects, about, routed =
   useEffect(() => {
     const current = stowedRef.current;
     if (routed && current?.direction !== routed) setStowed({ direction: routed, ...measure(routed) });
-    else if (!routed && current && ROUTED.includes(current.direction)) setStowed(null);
+    else if (!routed && current) setStowed(null);
   }, [routed, measure]);
   const onEscapeRef = useRef(onEscape);
   useEffect(() => {
