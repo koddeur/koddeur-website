@@ -900,3 +900,22 @@ button.key.key-return:active { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28))
 .projects-detail .project-thumb { border: 0; box-shadow: none; }
 /* Project count next to the Projects window title (app/(desk)/layout.tsx). */
 .mac-title-count { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); color: var(--mw-soft); font-size: 12px; font-weight: 400; }
+
+/* Liquid Glass finish of the blog window, same material as the other home page windows (.mac-window). */
+.rig-panel-blog .notes-app {
+  --n-side: rgba(255, 255, 255, .05); --n-list: transparent; --n-doc: transparent; --n-line: rgba(255, 255, 255, .1);
+  position: relative; border: 0; border-radius: 28px;
+  background: radial-gradient(90% 60% at 12% 0%, rgba(255, 255, 255, .16), transparent 70%), radial-gradient(80% 60% at 100% 100%, rgba(255, 255, 255, .1), transparent 70%), rgba(34, 34, 39, .62);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .22), inset 0 -14px 34px rgba(255, 255, 255, .04), 0 2px 6px rgba(0, 0, 0, .35), 0 30px 80px rgba(0, 0, 0, .55), 0 0 90px rgba(255, 255, 255, .05);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+}
+:root[data-theme="light"] .rig-panel-blog .notes-app {
+  --n-side: rgba(255, 255, 255, .45); --n-list: transparent; --n-doc: transparent; --n-line: rgba(0, 0, 0, .08);
+  background: radial-gradient(90% 60% at 12% 0%, rgba(255, 255, 255, .85), transparent 70%), radial-gradient(80% 60% at 100% 100%, rgba(190, 196, 214, .3), transparent 70%), rgba(232, 233, 238, .6);
+  box-shadow: inset 0 1px 1px #fff, 0 0 0 .5px rgba(0, 0, 0, .07), 0 2px 5px rgba(40, 40, 60, .08), 0 28px 70px rgba(40, 40, 60, .2);
+}
+.rig-panel-blog .notes-app::after { content: ""; position: absolute; z-index: 4; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(135deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, .06) 36%, rgba(255, 255, 255, .04) 64%, rgba(255, 255, 255, .3)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+:root[data-theme="light"] .rig-panel-blog .notes-app::after { background: linear-gradient(135deg, #fff, rgba(255, 255, 255, .35) 40%, rgba(0, 0, 0, .05) 64%, rgba(255, 255, 255, .95)); }
+.rig-panel-blog .notes-item.active { border-radius: 12px; }
+.rig-panel-blog .notes-round, .rig-panel-blog .notes-sort { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 .5px rgba(255, 255, 255, .1); border-color: transparent; }
+@media (prefers-reduced-transparency: reduce) { .rig-panel-blog .notes-app { background: #1e1e20; -webkit-backdrop-filter: none; backdrop-filter: none; } :root[data-theme="light"] .rig-panel-blog .notes-app { background: #ffffff; } }
