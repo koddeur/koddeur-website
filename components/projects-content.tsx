@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Bi } from "@/components/i18n";
+import { MacWindow } from "@/components/mac-window";
 import { ProjectCard } from "@/components/project-card";
 import type { Project } from "@/lib/projects";
 
@@ -19,19 +20,25 @@ function FolderIcon() {
 export function ProjectsContent({ projects }: { projects: Project[] }) {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const open = projects.find((project) => project.slug === openSlug);
+  const title = <><Bi fr="Projets" en="Projects" /><span className="mac-title-count">{projects.length} <Bi fr="projets" en="projects" /></span></>;
 
   if (open) {
+    const back = (
+      <button type="button" className="mac-back" onClick={() => setOpenSlug(null)} aria-label="Retour aux projets" title="Retour">
+        <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+    );
     return (
-      <section className="feed projects-detail" aria-label={open.name}>
-        <div className="projects-bar">
-          <button type="button" className="projects-back" onClick={() => setOpenSlug(null)}>‹ <Bi fr="Projets" en="Projects" /></button>
-        </div>
-        <ProjectCard project={open} />
-      </section>
+      <MacWindow title={title} tools={back}>
+        <section className="feed projects-detail" aria-label={open.name}>
+          <ProjectCard project={open} />
+        </section>
+      </MacWindow>
     );
   }
 
   return (
+    <MacWindow title={title}>
     <section className="feed" aria-label="Projets">
       {projects.length ? (
         <ul className="project-folders">
@@ -52,5 +59,6 @@ export function ProjectsContent({ projects }: { projects: Project[] }) {
         </div>
       )}
     </section>
+    </MacWindow>
   );
 }
